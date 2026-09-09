@@ -1,0 +1,85 @@
+use std::fmt::Display;
+
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum Error {
+    IOError(String),
+    RuntimeError(String),
+    MidlyError(String),
+}
+impl Display for Error {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(
+            f,
+            "{}: {}",
+            self.variant(),
+            match self {
+                Error::IOError(e) => e.to_string(),
+                Error::RuntimeError(e) => e.to_string(),
+
+                Error::MidlyError(e) => e.to_string(),
+            }
+        )
+    }
+}
+
+impl Error {
+    pub fn variant(&self) -> String {
+        match self {
+            Error::IOError(_) => "IOError",
+            Error::RuntimeError(_) => "RuntimeError",
+
+            Error::MidlyError(_) => "MidlyError",
+        }
+        .to_string()
+    }
+}
+
+impl std::error::Error for Error {}
+impl From<std::io::Error> for Error {
+    fn from(e: std::io::Error) -> Self {
+        Error::IOError(e.to_string())
+    }
+}
+impl From<iocore::Error> for Error {
+    fn from(e: iocore::Error) -> Self {
+        Error::IOError(e.to_string())
+    }
+}
+impl From<midly::Error> for Error {
+    fn from(e: midly::Error) -> Self {
+        Error::MidlyError(e.to_string())
+    }
+}
+impl From<&str> for Error {
+    fn from(e: &str) -> Self {
+        Error::RuntimeError(e.to_string())
+    }
+}
+pub type Result<T> = std::result::Result<T, Error>;
+
+#[derive(Debug, Clone)]
+pub enum Exit {
+    Success,
+    Error(Error),
+}
+impl std::process::Termination for Exit {
+    fn report(self) -> std::process::ExitCode {
+        match &self {
+            Exit::Success => std::process::ExitCode::from(0),
+            Exit::Error(error) => {
+                eprintln!("{}", error);
+                std::process::ExitCode::from(1)
+            }
+        }
+    }
+}
+impl<T> From<std::result::Result<T, Error>> for Exit {
+    fn from(result: std::result::Result<T, Error>) -> Exit {
+        match result {
+            Ok(_) => Exit::Success,
+            Err(e) => Exit::Error(e),
+        }
+    }
+}
