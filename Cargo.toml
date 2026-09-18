@@ -1,7 +1,7 @@
 [package]
 name = "midi-stretcher"
-version = "0.0.1"
-description = "midi-stretcher command-line"
+version = "0.0.2"
+description = "stretch midi notes/chords by a factor of 2 or more"
 readme = "README.md"
 homepage = "https://crates.io/crates/midi-stretcher"
 license = "MIT OR Apache-2.0"
@@ -54,4 +54,3 @@ serde = { version = "1.0.229", features = ["derive"] }
 
 [dev-dependencies]
 pretty_assertions = "1.4.1"
-
