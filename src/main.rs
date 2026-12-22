@@ -7,9 +7,9 @@ use midi_stretcher::dispatch::ParserDispatcher;
 #[derive(Parser, Debug, Clone)]
 #[command(author, version, about, long_about = "midi-stretcher command-line")]
 pub struct MidiStretcherCli {
-    #[arg()]
+    #[arg(required = true)]
     midi_files: Vec<iocore::Path>,
-    #[arg(short, long, default_value = "2.0")]
+    #[arg(short, long, default_value = "2.0", help = "by how much midi notes should be stretched for (.e.g.: 0.5 reduces the length of all notes by half)")]
     factor: f64,
 }
 impl MidiStretcherCli {
